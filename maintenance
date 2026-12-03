@@ -1,0 +1,15 @@
+لسلام عليكم فريق،
+تم رفع كود وحدة Maintenance & Calendar على فرع main في مستودع الفريق (NOVA_patremoine_des_salles) واختباره بنجاح عبر test-maintenance-calendar.js.
+المسارات المتاحة (المنفذ الافتراضي 4004):
+GET /api/v1/salles — قائمة القاعات وحالتها (DISPONIBLE / MAINTENANCE)
+GET /api/v1/calendar — عناصر التقويم مع فلترة اختيارية بـ salleId وentite
+GET /api/v1/calendar/stream — بث مباشر عبر SSE (connected, TICKET_CREATED, MAINTENANCE_UPDATED, CALENDAR_UPDATED)
+POST /api/v1/calendar/broadcast — بث تحديث فوري (وإضافة حجز إلى التخزين إذا أُرسل reservation)
+GET /api/v1/maintenance/tickets — عرض تذاكر الصيانة مع معلومات القاعة
+POST /api/v1/maintenance/tickets — إنشاء تذكرة (multipart/form-data: salleId, description, declarantId, urgence, photos حتى 5 صور) مع إرجاع ticket وtimeline
+PATCH /api/v1/maintenance/tickets/:id — تحديث الحالة (PLANIFIE, RECEPTIONNE, CLOS)، نسبة الإنجاز، المتدخل، التكلفة/العرض، وتعطيل القاعة مع إرجاع impactedReservations
+GET /api/v1/notifications — جلب الإشعارات (مع فلترة اختيارية عبر userId)
+ملاحظات للدمج:
+السيرفر يقرأ/يكتب في data/store.json (بينما رُفع store.json في الجذر عند الرفع اليدوي، لذا ننتبه لمساره أو نربطه بقاعدة البيانات الموحدة).
+قائمة impactedReservations العائدة من PATCH /api/v1/maintenance/tickets/:id جاهزة لربطها مع منطق البدائل والحجوزات.
+هل ترغب في تعديل أي جزء من هذه الرسالة قبل إرسالها للفريق، أو ننتقل لتنسيق خطوة الدمج التالية؟
