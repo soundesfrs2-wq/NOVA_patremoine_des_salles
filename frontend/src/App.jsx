@@ -1,5 +1,15 @@
 import React from 'react';
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  fetchSalles,
+  fetchCalendarItems,
+  fetchTickets,
+  createTicket,
+  updateTicket,
+  fetchNotifications,
+  subscribeCalendarStream,
+} from "./api";
+
 import {
   LayoutDashboard, University, Building2, DoorOpen, CalendarDays,
   Wrench, Bell, Search, Plus, ChevronRight, ChevronDown, Users,
@@ -91,6 +101,75 @@ export default function App() {
   const [bookingForm,setBookingForm] = useState({room:"A-101",date:today,session:"Session 4",title:"",kind:"Cours régulier",count:10,equipment:[]});
   const [ticketForm,setTicketForm] = useState({room:"A-203",title:"",urgency:"Moyenne",description:""});
   const [mobileOpen,setMobileOpen] = useState(false);
+    const [backendSalles, setBackendSalles] = useState([]);
+  const [backendCalendar, setBackendCalendar] = useState([]);
+  const [notifications, setNotifications] = useState([]);
+  const [ticketPhotos, setTicketPhotos] = useState([]);
+
+  async function syncBackendData() {
+    try {
+      const [sallesData, calData, ticketsData, notifsData] = await Promise.all([
+        fetchSalles(),
+        fetchCalendarItems(),
+        fetchTickets(),
+        fetchNotifications(),
+      ]);
+
+      setBackendSalles(sallesData);
+      setBackendCalendar(calData);
+      setNotifications(notifsData);
+
+      if (Array.isArray(ticketsData) && ticketsData.length > 0) {
+        const urgencyMap = { FAIBLE: "Faible", MOYENNE: "Moyenne", ELEVEE: "Élevée" };
+        const statusMap = {
+          OUVERT: "Nouveau",
+          PLANIFIE: "Planifiée",
+          EN_COURS: "En cours",
+          RECEPTIONNE: "Clôturé",
+          CLOS: "Clôturé",
+        };
+
+        setTickets(
+          ticketsData.map((t) => ({
+            id: t.id,
+            code: t.numero || t.id,
+            room: t.code_salle || t.nom_salle || t.salle_id,
+            title: t.description,
+            urgency: urgencyMap[String(t.urgence || "").toUpperCase()] || t.urgence || "Moyenne",
+            status: statusMap[String(t.statut || "").toUpperCase()] || t.statut || "Nouveau",
+            progress: typeof t.avancement_pct === "number" ? t.avancement_pct : 0,
+            reporter: t.declarant_id || role,
+            date: t.created_at ? new Date(t.created_at).toLocaleDateString("fr-FR") : today,
+          }))
+        );
+      }
+    } catch (err) {
+      console.error("Sync backend error:", err);
+    }
+  }
+
+  useEffect(() => {
+    syncBackendData();
+    const unsubscribe = subscribeCalendarStream((eventName) => {
+      if (eventName !== "connected") {
+        syncBackendData();
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  function resolveBackendSalleId(uiRoomCode) {
+    if (!backendSalles.length) return "11111111-1111-4111-8111-111111111101";
+    const exact = backendSalles.find(
+      (s) => s.id === uiRoomCode || s.code === uiRoomCode
+    );
+    if (exact) return exact.id;
+    if (String(uiRoomCode).includes("203") || String(uiRoomCode).includes("201")) {
+      return backendSalles[1]?.id || backendSalles[0].id;
+    }
+    return backendSalles[0].id;
+  }
+
 
   const filteredRooms = useMemo(()=>rooms.filter(r=>
     `${r.id} ${r.name} ${r.department} ${r.building}`.toLowerCase().includes(query.toLowerCase()) &&
@@ -125,17 +204,58 @@ export default function App() {
     setModal(""); showNotice(`Demande enregistrée : ${status.toLowerCase()}. Le calendrier est actualisé.`);
   }
 
-  function submitTicket(e) {
+   async function submitTicket(e) {
     e.preventDefault();
-    const id=`R13-${String(11+tickets.length).padStart(3,"0")}`;
-    setTickets(prev=>[{id,room:ticketForm.room,title:ticketForm.title,urgency:ticketForm.urgency,status:"Nouveau",progress:0,reporter:role,date:"04/12/2026",description:ticketForm.description},...prev]);
-    setModal(""); showNotice(`Ticket ${id} créé. Accusé de réception envoyé.`);
+    const urgencyApiMap = { Faible: "FAIBLE", Moyenne: "MOYENNE", Élevée: "ELEVEE" };
+    const fullDesc = ticketForm.description
+      ? `${ticketForm.title} — ${ticketForm.description}`
+      : ticketForm.title;
+
+    try {
+      const salleId = resolveBackendSalleId(ticketForm.room);
+      const created = await createTicket({
+        salleId,
+        description: fullDesc,
+        urgence: urgencyApiMap[ticketForm.urgency] || "MOYENNE",
+        photos: ticketPhotos,
+      });
+      setTicketPhotos([]);
+      setModal("");
+      await syncBackendData();
+      showNotice(`Ticket ${created.ticket?.numero || ""} créé et synchronisé.`);
+    } catch (err) {
+      showNotice(err.message || "Erreur lors de la création du ticket.");
+    }
   }
 
-  function changeTicket(ticketId,status) {
-    setTickets(prev=>prev.map(t=>t.id===ticketId?{...t,status,progress:status==="Clôturé"?100:status==="En cours"?60:status==="Planifiée"?25:t.progress}:t));
-    showNotice(`Ticket ${ticketId} mis à jour.`);
+  async function changeTicket(ticketId, status) {
+    const statusApiMap = {
+      Nouveau: "OUVERT",
+      Planifiée: "PLANIFIE",
+      "En cours": "EN_COURS",
+      Clôturé: "CLOS",
+    };
+    const progressMap = {
+      Nouveau: 0,
+      Planifiée: 25,
+      "En cours": 60,
+      Clôturé: 100,
+    };
+
+    try {
+      await updateTicket(ticketId, {
+        statut: statusApiMap[status] || status,
+        avancementPct: progressMap[status],
+        mettreSalleEnMaintenance: status === "Planifiée" || status === "En cours",
+      });
+      await syncBackendData();
+      showNotice(`Ticket mis à jour (${status}).`);
+    } catch (err) {
+      showNotice(err.message || "Erreur lors de la mise à jour.");
+    }
   }
+
+  
 
   const pageTitle=nav.find(n=>n[1]===page)?.[0]||"Vue d'ensemble";
 
