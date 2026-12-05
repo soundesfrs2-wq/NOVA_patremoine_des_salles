@@ -15,7 +15,7 @@ EOF
 
 ## Vercel deployment
 
-Deploy this repository from its root directory. The Vercel build command creates the frontend in `frontend/dist`; the `api` functions serve the Express API.
+Set the Vercel project's Root Directory to the repository root (not `frontend`), and its Framework Preset to Vite. The Vercel build command creates the frontend in `frontend/dist`; the `api` functions serve the Express API.
 
 Set `DATABASE_URL` in the Vercel project's environment variables to a persistent PostgreSQL connection string before deploying. Vercel's filesystem is not persistent, so the API returns `503` until this variable is configured. To enable ticket photos, connect a public Vercel Blob store and set its `BLOB_READ_WRITE_TOKEN`; uploads are limited to 512 KB per file and 5 files per ticket.
 
