@@ -3,7 +3,7 @@ import "./App.css";
 import logo from "./badji-logo.png";
 import {
   LayoutDashboard, DoorOpen, CalendarCheck, CalendarDays, Wrench, Bell, Search, Plus, X, Menu,
-  LogOut, Sun, Moon, Globe, AlertTriangle, Check, GraduationCap, ClipboardList, ChevronLeft, ChevronRight
+  LogOut, Sun, Moon, Globe, AlertTriangle, Check, GraduationCap, ClipboardList, ChevronLeft, ChevronRight, Camera, FileText, Download, Mail
 } from "lucide-react";
 
 /* ================= Traductions : [fr, en, ar] ================= */
@@ -73,6 +73,9 @@ const D = {
   n_esc1: ["Délai dépassé (e-mail envoyé)", "Deadline exceeded (e-mail sent)", "تجاوز الأجل (أُرسل بريد)"], n_esc2: ["Délai doublé (e-mail envoyé)", "Deadline doubled (e-mail sent)", "تضاعف الأجل (أُرسل بريد)"],
   n_recur: ["Panne récurrente (e-mail envoyé)", "Recurring fault (e-mail sent)", "عطل متكرر (أُرسل بريد)"], n_pub: ["Attribution publiée", "Assignment published", "نُشر التخصيص"],
   faultsTitle: ["Pannes signalées par mois", "Fault reports per month", "الأعطال المبلغ عنها شهريًا"], faultsCount: ["pannes", "faults", "أعطال"], qrHint: ["Scanner pour réserver une salle", "Scan to book a room", "امسح الرمز لحجز قاعة"],
+  reportBtn: ["Rapports", "Reports", "التقارير"], reportNote: ["Rapport mensuel des maintenances, par mois. Le fichier s'ouvre dans Word ou Google Docs et s'imprime depuis le navigateur. L'envoi par e-mail ouvre votre messagerie : joignez le fichier téléchargé.", "Monthly maintenance report by month. The file opens in Word or Google Docs and prints from the browser. Sending by e-mail opens your mail app: attach the downloaded file.", "تقرير الصيانة الشهري حسب الأشهر. يُفتح الملف في Word أو Google Docs ويُطبع من المتصفح. الإرسال بالبريد يفتح تطبيق البريد: أرفق الملف المنزل."],
+  reportEmail: ["Adresse e-mail du destinataire", "Recipient e-mail", "بريد المستلم"], reportDownload: ["Télécharger", "Download", "تنزيل"], reportSend: ["Envoyer par e-mail", "Send by e-mail", "إرسال بالبريد"], t_report: ["Rapport téléchargé", "Report downloaded", "تم تنزيل التقرير"],
+  photo: ["Photo de la panne", "Photo of the fault", "صورة العطل"], photoAdded: ["Photo jointe", "Photo attached", "صورة مرفقة"],
   hours: ["h", "h", "س"], prev: ["Précédent", "Previous", "السابق"], next: ["Suivant", "Next", "التالي"], page: ["Page", "Page", "صفحة"]
 };
 
@@ -206,6 +209,7 @@ function Portal({ user, onLogout, t, lang, ...prefs }) {
   const [fl, setFl] = useState({ b: "", type: "", cap: "", eq: "", st: "" }), [bf, setBf] = useState("all"), [day, setDay] = useState(today);
   const [pg, setPg] = useState({ rooms: 0, assign: 0, bookings: 0, maint: 0 });
   const [fy, setFy] = useState(2026), [fm, setFm] = useState(11);
+  const [rEmail, setREmail] = useState("");
 
   // Périmètre : rectorat = tout ; chef de département = salles de son département ; autres = salles de leur faculté
   const canSee = r => user.kind === "rector" || (r.faculty === user.faculty && (user.kind !== "head" || assign[r.id] === user.dept));
@@ -214,7 +218,7 @@ function Portal({ user, onLogout, t, lang, ...prefs }) {
 
   const [form, setForm] = useState({ room: vis[0]?.id || "", date: addDays(today, 1), sIdx: 0, kind: 0, count: 20, title: "", equip: [] });
   const [err, setErr] = useState(null), [alt, setAlt] = useState([]);
-  const [tf, setTf] = useState({ room: vis[0]?.id || "", urgency: "normal", title: "" }), [recur, setRecur] = useState("");
+  const [tf, setTf] = useState({ room: vis[0]?.id || "", urgency: "normal", title: "", photo: "" }), [recur, setRecur] = useState("");
 
   useEffect(() => { if (toast) { const x = setTimeout(() => setToast(""), 3200); return () => clearTimeout(x); } }, [toast]);
   useEffect(() => setPg({ rooms: 0, assign: 0, bookings: 0, maint: 0 }), [q, fl, bf, page]);
@@ -277,10 +281,10 @@ function Portal({ user, onLogout, t, lang, ...prefs }) {
   const declare = e => {
     e.preventDefault();
     const n = tickets.filter(x => x.room === tf.room && x.created > clock - 720).length + 1;
-    setTickets(l => [{ id: `R13-${100 + l.length + 1}`, room: tf.room, title: tf.title, urgency: tf.urgency, created: clock, progress: 0, blocking: false, reporter: user.name, cost: 0 }, ...l]);
+    setTickets(l => [{ id: `R13-${100 + l.length + 1}`, room: tf.room, title: tf.title, urgency: tf.urgency, created: clock, progress: 0, blocking: false, reporter: user.name, cost: 0, photo: tf.photo || "" }, ...l]);
     push(["maint"], "n_ticket", tf.room);
     if (n >= 3) { push(["maint", "dean"], "n_recur", tf.room); setRecur(tf.room); }
-    setModal(null); setToast(t("t_ticket")); setTf({ ...tf, title: "" });
+    setModal(null); setToast(t("t_ticket")); setTf({ ...tf, title: "", photo: "" });
   };
   const toggleBlock = x => {
     const touched = bookings.filter(b => b.room === x.room && b.date >= today && b.status === "ok").length;
@@ -329,6 +333,28 @@ function Portal({ user, onLogout, t, lang, ...prefs }) {
   const yearMax = Math.max(1, ...Array.from({ length: 12 }, (_, m) => faultCount(fy, m)));
   const fKey = `${fy}-${String(fm + 1).padStart(2, "0")}`;
   const fList = myT.filter(x => ticketMonth(x) === fKey);
+  const reportHtml = () => {
+    const esc = x => String(x).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const groups = {};
+    myT.forEach(x => { (groups[ticketMonth(x)] ||= []).push(x); });
+    const body = Object.keys(groups).sort().reverse().map(k => {
+      const [y, m] = k.split("-").map(Number), list = groups[k], cost = list.reduce((s, x) => s + (x.cost || 0), 0);
+      return `<h2>${esc(monthName(y, m - 1))} ${y}</h2><p>${list.length} ${esc(t("faultsCount"))} · ${cost} DA</p><table><tr><th>N°</th><th>${esc(t("room"))}</th><th>${esc(t("desc"))}</th><th>${esc(t("urgency"))}</th><th>${esc(t("status"))}</th><th>%</th><th>DA</th></tr>` +
+        list.map(x => `<tr><td>${esc(x.id)}</td><td>${esc(x.room)}</td><td>${esc(x.title)}</td><td>${esc(x.urgency)}</td><td>${x.progress >= 100 ? "Clôturée" : "Ouverte"}</td><td>${x.progress}</td><td>${x.cost || 0}</td></tr>`).join("") + "</table>";
+    }).join("");
+    return `<html><head><meta charset="utf-8"><title>Rapport de maintenance</title><style>body{font-family:Arial;font-size:11pt}h1{color:#115566}h2{color:#115566;margin-top:18pt;border-bottom:1px solid #ccc}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:4px;font-size:9.5pt}th{background:#eef4f4}</style></head><body><h1>Rapport mensuel de maintenance</h1><p>Université Badji Mokhtar Annaba · ${esc(fmt(today))} · ${esc(user.name)}</p>${body || "<p>—</p>"}</body></html>`;
+  };
+  const download = () => {
+    const blob = new Blob(["\ufeff", reportHtml()], { type: "application/msword" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `rapport-maintenance-${today.slice(0, 7)}.doc`; a.click();
+    setToast(t("t_report"));
+  };
+  const sendMail = () => {
+    download();
+    const body = `${myT.length} pannes. Le rapport téléchargé est à joindre à ce message.`;
+    window.location.href = `mailto:${rEmail}?subject=${encodeURIComponent("Rapport de maintenance R13")}&body=${encodeURIComponent(body)}`;
+  };
+  const canReport = user.kind === "maint" || user.kind === "rector";
   const Th = ({ k }) => <th>{t(k)}</th>;
 
   // Calendrier : activités du jour, regroupées par créneau
@@ -339,8 +365,8 @@ function Portal({ user, onLogout, t, lang, ...prefs }) {
     <aside className={`sidebar ${menu ? "open" : ""}`}>
       <div className="brand"><img className="brand-logo" src={logo} alt="Université Badji Mokhtar Annaba" /><div><strong>{t("brand")}</strong><small>{t("fT") && (user.faculty === "C" ? t("fC") : user.faculty === "T" ? t("fT") : t("fS"))}</small></div></div>
       <nav>{pages.map(([id, Icon]) => <button key={id} className={`nav-item ${page === id ? "active" : ""}`} onClick={() => go(id)}><Icon size={17} /><span>{t("nav_" + id)}</span>{id === "bookings" && perm.val > 0 && pending.length > 0 && <em>{pending.length}</em>}</button>)}</nav>
-      <div className="sidebar-foot"><b>{user.name}</b><span>{t("r_" + user.kind)}</span><button onClick={onLogout}><LogOut size={14} /> {t("logout")}</button></div>
       <div className="qr"><img alt="QR" src={`https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(window.location.origin + window.location.pathname + "?reserve=1")}`} /><small>{t("qrHint")}</small></div>
+      <div className="sidebar-foot"><b>{user.name}</b><span>{t("r_" + user.kind)}</span><button onClick={onLogout}><LogOut size={14} /> {t("logout")}</button></div>
     </aside>
 
     <main className="main-content">
@@ -432,10 +458,11 @@ function Portal({ user, onLogout, t, lang, ...prefs }) {
 
         {page === "maint" && <section className="panel">
           <div className="filter-row"><button className="primary-btn" onClick={() => setModal("ticket")}><Plus size={15} /> {t("declare")}</button>
+            {canReport && <button className="secondary-btn" onClick={() => setModal("report")}><FileText size={15} /> {t("reportBtn")}</button>}
             {perm.gest === 2 && <button className="secondary-btn" onClick={advance}>{t("advanceClock")}</button>}<span className="muted push">{t("clock")} : +{clock} {t("hours")}</span></div>
           {recur && <p className="form-error"><AlertTriangle size={15} /> {recur} · {t("recur")}</p>}
           <div className="table-wrap"><table><thead><tr><th>#</th><Th k="room" /><Th k="title" /><Th k="urgency" /><Th k="due" /><Th k="status" /><Th k="actions" /></tr></thead>
-            <tbody>{pgOf("maint", fMaint).map(x => <tr key={x.id}><td>{x.id}</td><td>{x.room}</td><td><b>{x.title}</b><small>{x.reporter}</small></td><td><Badge tone={x.urgency === "urgent" ? "red" : x.urgency === "important" ? "amber" : "gray"}>{t(x.urgency).split(" ")[0]}</Badge></td>
+            <tbody>{pgOf("maint", fMaint).map(x => <tr key={x.id}><td>{x.id}</td><td>{x.room}</td><td><b>{x.title}</b><small>{x.reporter}</small>{x.photo && <a className="photo-link" href={x.photo} target="_blank" rel="noreferrer"><Camera size={13} /> {t("photoAdded")}</a>}</td><td><Badge tone={x.urgency === "urgent" ? "red" : x.urgency === "important" ? "amber" : "gray"}>{t(x.urgency).split(" ")[0]}</Badge></td>
               <td>{x.progress >= 100 ? "—" : remaining(x)}{level(x) > 0 && <><br /><Badge tone="red">{t(level(x) === 2 ? "esc2" : "esc1")}</Badge></>}</td>
               <td><div className="bar"><span style={{ width: `${x.progress}%` }} /></div><small>{x.progress}%{x.blocking && x.progress < 100 ? ` · ${t("blocking")}` : ""}</small></td>
               <td className="acts">{perm.gest === 2 && x.progress < 100 && <button className="mini" onClick={() => toggleBlock(x)}>{t("blocking")}</button>}{perm.gest > 0 && x.progress < 100 && <button className="mini ok" onClick={() => step(x)}>{t("step")}</button>}</td></tr>)}</tbody></table></div>
@@ -471,8 +498,17 @@ function Portal({ user, onLogout, t, lang, ...prefs }) {
         <label>{t("room")}<select value={tf.room} onChange={e => setTf({ ...tf, room: e.target.value })}>{vis.map(r => <option key={r.id}>{r.id}</option>)}</select></label>
         <label>{t("urgency")}<select value={tf.urgency} onChange={e => setTf({ ...tf, urgency: e.target.value })}>{["urgent", "important", "normal"].map(u => <option key={u} value={u}>{t(u)}</option>)}</select></label>
         <label className="full">{t("desc")}<input required value={tf.title} onChange={e => setTf({ ...tf, title: e.target.value })} /></label>
+        <label className="full">{t("photo")}<input type="file" accept="image/*" capture="environment" onChange={e => { const f = e.target.files?.[0]; if (f) setTf(x => ({ ...x, photo: URL.createObjectURL(f) })); }} /></label>
+        {tf.photo && <img className="photo-preview full" src={tf.photo} alt="" />}
         <div className="modal-foot full"><button type="button" className="secondary-btn" onClick={() => setModal(null)}>{t("cancel")}</button><button className="primary-btn">{t("declare")}</button></div>
       </form>
+    </Modal>}
+    {modal === "report" && <Modal title={t("reportBtn")} close={() => setModal(null)}>
+      <div className="form-grid">
+        <p className="muted full">{t("reportNote")}</p>
+        <label className="full">{t("reportEmail")}<input type="email" value={rEmail} onChange={e => setREmail(e.target.value)} placeholder="maintenance@univ.dz" /></label>
+        <div className="modal-foot full"><button className="secondary-btn" onClick={download}><Download size={15} /> {t("reportDownload")}</button><button className="primary-btn" disabled={!rEmail} onClick={sendMail}><Mail size={15} /> {t("reportSend")}</button></div>
+      </div>
     </Modal>}
     {toast && <div className="toast" role="status"><Check size={16} /> {toast}</div>}
   </div>;
