@@ -6,15 +6,188 @@
       "nom": "Salle R13-B1-01 (TD_TP)",
       "statut": "MAINTENANCE",
       "entite_rattachement": "Département Informatique",
-      "unite_nom": "Bâtiment A - Pédagogie"
+      "unite_nom": "Batiment A - Pedagogie",
+      "type": "td",
+      "building": "A",
+      "floor": 1,
+      "capacity": 120,
+      "max": 138,
+      "exam": 60,
+      "equipment": [
+        "VP",
+        "TBI",
+        "Réseau",
+        "Clim",
+        "PMR"
+      ],
+      "faculty": "T",
+      "updated_at": "2026-12-05T16:42:54.827Z"
     },
     {
       "id": "11111111-1111-4111-8111-111111111102",
       "code": "R13-B1-07",
       "nom": "Salle R13-B1-07 (LABO)",
-      "statut": "DISPONIBLE",
+      "statut": "MAINTENANCE",
       "entite_rattachement": "Département Informatique",
-      "unite_nom": "Bâtiment B - Laboratoires"
+      "unite_nom": "Batiment B - Laboratoires",
+      "type": "lab",
+      "building": "B",
+      "floor": 7,
+      "capacity": 24,
+      "max": 28,
+      "exam": 12,
+      "equipment": [
+        "VP",
+        "Réseau"
+      ],
+      "faculty": "T",
+      "updated_at": "2026-12-05T16:42:55.097Z"
+    },
+    {
+      "id": "b3b8197a-873f-4133-8242-e76b802bb53b",
+      "code": "R13-B2-03",
+      "nom": "Salle R13-B2-03 (TD)",
+      "statut": "DISPONIBLE",
+      "type": "td",
+      "building": "B",
+      "floor": 3,
+      "capacity": 36,
+      "max": 41,
+      "exam": 18,
+      "equipment": [
+        "VP",
+        "TBI",
+        "Réseau",
+        "Clim",
+        "PMR"
+      ],
+      "faculty": "T",
+      "entite_rattachement": "Département Informatique",
+      "unite_nom": "Bâtiment B - Pédagogie"
+    },
+    {
+      "id": "a520a0da-9669-4c1e-9685-0619ff1a2a36",
+      "code": "R13-B2-05",
+      "nom": "Salle R13-B2-05 (AMPHI)",
+      "statut": "DISPONIBLE",
+      "type": "amphi",
+      "building": "B",
+      "floor": 5,
+      "capacity": 120,
+      "max": 138,
+      "exam": 60,
+      "equipment": [
+        "VP",
+        "Visio",
+        "Clim",
+        "PMR",
+        "Réseau"
+      ],
+      "faculty": "T",
+      "entite_rattachement": "Département Informatique",
+      "unite_nom": "Bâtiment B - Amphi"
+    },
+    {
+      "id": "d6cc8e37-a34f-4f2f-bee9-8c23046d9b12",
+      "code": "R13-C1-02",
+      "nom": "Salle R13-C1-02 (LABO)",
+      "statut": "DISPONIBLE",
+      "type": "lab",
+      "building": "C",
+      "floor": 2,
+      "capacity": 24,
+      "max": 28,
+      "exam": 12,
+      "equipment": [
+        "VP",
+        "Réseau"
+      ],
+      "faculty": "S",
+      "entite_rattachement": "Département Sciences",
+      "unite_nom": "Bâtiment C - Laboratoires"
+    },
+    {
+      "id": "6d3b8578-c09e-498d-a21d-b86d3b2651d4",
+      "code": "R13-C1-04",
+      "nom": "Salle R13-C1-04 (TD)",
+      "statut": "DISPONIBLE",
+      "type": "td",
+      "building": "C",
+      "floor": 4,
+      "capacity": 30,
+      "max": 35,
+      "exam": 15,
+      "equipment": [
+        "VP",
+        "TBI",
+        "Réseau",
+        "Clim",
+        "PMR"
+      ],
+      "faculty": "S",
+      "entite_rattachement": "Département Sciences",
+      "unite_nom": "Bâtiment C - Pédagogie"
+    },
+    {
+      "id": "15ffe084-8b00-40d5-937d-3547c23505d6",
+      "code": "R13-A1-03",
+      "nom": "Salle R13-A1-03 (TP)",
+      "statut": "DISPONIBLE",
+      "type": "tp",
+      "building": "A",
+      "floor": 3,
+      "capacity": 20,
+      "max": 23,
+      "exam": 10,
+      "equipment": [
+        "VP",
+        "Réseau"
+      ],
+      "faculty": "T",
+      "entite_rattachement": "Département Informatique",
+      "unite_nom": "Bâtiment A - TP"
+    },
+    {
+      "id": "5ec11b14-fff6-4fcf-af16-3d43e0abe9d6",
+      "code": "R13-B1-09",
+      "nom": "Salle R13-B1-09 (MEET)",
+      "statut": "DISPONIBLE",
+      "type": "meet",
+      "building": "B",
+      "floor": 9,
+      "capacity": 18,
+      "max": 21,
+      "exam": 9,
+      "equipment": [
+        "Visio",
+        "Clim",
+        "Réseau"
+      ],
+      "faculty": "T",
+      "entite_rattachement": "Département Informatique",
+      "unite_nom": "Bâtiment B - Salle de reunion"
+    },
+    {
+      "id": "15c36829-7630-4ab7-b547-7e0523ad000b",
+      "code": "R13-CONF-01",
+      "nom": "Salle R13-CONF-01 (AMEN)",
+      "statut": "DISPONIBLE",
+      "type": "amphi",
+      "building": "CONF",
+      "floor": 1,
+      "capacity": 80,
+      "max": 92,
+      "exam": 40,
+      "equipment": [
+        "VP",
+        "Visio",
+        "Clim",
+        "PMR",
+        "Réseau"
+      ],
+      "faculty": "C",
+      "entite_rattachement": "",
+      "unite_nom": "Bâtiment C - Grand amphi"
     }
   ],
   "reservations": [
@@ -28,9 +201,87 @@
       "type_usage": "COURS_REGULIERS",
       "statut": "CONFIRMEE",
       "effectif": 30
+    },
+    {
+      "id": "0285c217-a7c9-4c56-9f60-bc46559328bd",
+      "salle_id": "b3b8197a-873f-4133-8242-e76b802bb53b",
+      "demandeur_id": null,
+      "debut": "2026-12-08T08:00:00Z",
+      "fin": "2026-12-08T09:30:00Z",
+      "motif": "Seance TD - test ajout donnees",
+      "type_usage": "COURS_REGULIERS",
+      "source": "UI",
+      "appel_ouvert": false,
+      "utilisee": null,
+      "statut": "CONFIRMEE",
+      "effectif": 20,
+      "equipements": [],
+      "idempotencyKey": null,
+      "created_at": "2026-12-05T16:43:33.960Z",
+      "updated_at": "2026-12-05T16:43:33.960Z"
     }
   ],
   "tickets": [
+    {
+      "id": "2527c545-af2b-4675-be68-9f008b63fac7",
+      "numero": "TCK-2026-27324",
+      "salle_id": "11111111-1111-4111-8111-111111111102",
+      "declarant_id": "33333333-3333-4333-8333-333333333301",
+      "description": "Panne climatisation #3 (test automatisé)",
+      "photos": [],
+      "urgence": "URGENT",
+      "due_at": "2026-12-06T16:43:47.324Z",
+      "escalation_level": 2,
+      "statut": "PLANIFIE",
+      "avancement_pct": 25,
+      "prestataire": "Équipe CVC Campus",
+      "date_intervention": "2026-12-05T17:43:47.466Z",
+      "devis": 22000,
+      "cout_final": null,
+      "created_at": "2026-12-05T16:43:47.324Z",
+      "updated_at": "2026-12-07T18:43:47.848Z",
+      "escalated_at_2": "2026-12-07T18:43:47.848Z"
+    },
+    {
+      "id": "872e515e-a460-4fca-a072-89952459f73c",
+      "numero": "TCK-2026-27084",
+      "salle_id": "11111111-1111-4111-8111-111111111102",
+      "declarant_id": "33333333-3333-4333-8333-333333333301",
+      "description": "Panne climatisation #2 (test automatisé)",
+      "photos": [],
+      "urgence": "URGENT",
+      "due_at": "2026-12-06T16:43:47.084Z",
+      "escalation_level": 2,
+      "statut": "OUVERT",
+      "avancement_pct": 0,
+      "prestataire": null,
+      "date_intervention": null,
+      "devis": null,
+      "cout_final": null,
+      "created_at": "2026-12-05T16:43:47.084Z",
+      "updated_at": "2026-12-07T18:43:47.849Z",
+      "escalated_at_2": "2026-12-07T18:43:47.849Z"
+    },
+    {
+      "id": "cc5059d3-feb5-4e67-9041-456389dd658a",
+      "numero": "TCK-2026-26784",
+      "salle_id": "11111111-1111-4111-8111-111111111102",
+      "declarant_id": "33333333-3333-4333-8333-333333333301",
+      "description": "Panne climatisation #1 (test automatisé)",
+      "photos": [],
+      "urgence": "URGENT",
+      "due_at": "2026-12-06T16:43:46.784Z",
+      "escalation_level": 2,
+      "statut": "OUVERT",
+      "avancement_pct": 0,
+      "prestataire": null,
+      "date_intervention": null,
+      "devis": null,
+      "cout_final": null,
+      "created_at": "2026-12-05T16:43:46.784Z",
+      "updated_at": "2026-12-07T18:43:47.849Z",
+      "escalated_at_2": "2026-12-07T18:43:47.849Z"
+    },
     {
       "id": "e07e895d-a333-46cf-a16c-85d95a6bf9a1",
       "numero": "TCK-2026-77239",
@@ -110,6 +361,167 @@
     }
   ],
   "notifications": [
+    {
+      "id": "c1c9af6e-1ebc-4f74-87f3-f520e338170f",
+      "utilisateur_id": null,
+      "profil": "N2_SG_FACULTE",
+      "type_notif": "ESCALATION_LEVEL_2",
+      "titre": "Escalade niveau 2 (Délai doublé) — Ticket TCK-2026-26784",
+      "contenu": "Le ticket TCK-2026-26784 a dépassé le double du délai prévu.",
+      "meta": {
+        "ticketId": "cc5059d3-feb5-4e67-9041-456389dd658a",
+        "numero": "TCK-2026-26784",
+        "niveau": 2
+      },
+      "lu": false,
+      "created_at": "2026-12-07T18:43:47.849Z"
+    },
+    {
+      "id": "766d0271-76e3-4e2e-9638-9c327187f61a",
+      "utilisateur_id": null,
+      "profil": "N2_SG_FACULTE",
+      "type_notif": "ESCALATION_LEVEL_2",
+      "titre": "Escalade niveau 2 (Délai doublé) — Ticket TCK-2026-27084",
+      "contenu": "Le ticket TCK-2026-27084 a dépassé le double du délai prévu.",
+      "meta": {
+        "ticketId": "872e515e-a460-4fca-a072-89952459f73c",
+        "numero": "TCK-2026-27084",
+        "niveau": 2
+      },
+      "lu": false,
+      "created_at": "2026-12-07T18:43:47.849Z"
+    },
+    {
+      "id": "37784865-e4d2-4b32-a019-47a280053228",
+      "utilisateur_id": null,
+      "profil": "N2_SG_FACULTE",
+      "type_notif": "ESCALATION_LEVEL_2",
+      "titre": "Escalade niveau 2 (Délai doublé) — Ticket TCK-2026-27324",
+      "contenu": "Le ticket TCK-2026-27324 a dépassé le double du délai prévu.",
+      "meta": {
+        "ticketId": "2527c545-af2b-4675-be68-9f008b63fac7",
+        "numero": "TCK-2026-27324",
+        "niveau": 2
+      },
+      "lu": false,
+      "created_at": "2026-12-07T18:43:47.849Z"
+    },
+    {
+      "id": "bf7b54b8-fc68-4e74-ada3-e156f88523c3",
+      "utilisateur_id": "33333333-3333-4333-8333-333333333301",
+      "profil": null,
+      "type_notif": "TICKET_UPDATED",
+      "titre": "Mise à jour Ticket TCK-2026-27324 (PLANIFIE)",
+      "contenu": "Statut: PLANIFIE | Avancement: 25%.",
+      "meta": {
+        "ticketId": "2527c545-af2b-4675-be68-9f008b63fac7",
+        "statut": "PLANIFIE",
+        "avancementPct": 25
+      },
+      "lu": false,
+      "created_at": "2026-12-05T16:43:47.592Z"
+    },
+    {
+      "id": "51f189c3-e5b6-4d9d-9449-8d6c35ea5a31",
+      "utilisateur_id": null,
+      "profil": "N2_SG_FACULTE",
+      "type_notif": "RECURRENT_BREAKDOWN",
+      "titre": "Alerte panne récurrente (N2) — 11111111-1111-4111-8111-111111111102",
+      "contenu": "4 pannes enregistrées en 30 jours sur le local 11111111-1111-4111-8111-111111111102.",
+      "meta": {
+        "salleId": "11111111-1111-4111-8111-111111111102",
+        "tickets30j": 4
+      },
+      "lu": false,
+      "created_at": "2026-12-05T16:43:47.324Z"
+    },
+    {
+      "id": "a05c5dfe-3868-4820-a303-a2f5f4fb961a",
+      "utilisateur_id": null,
+      "profil": "RESPONSABLE_MAINTENANCE",
+      "type_notif": "RECURRENT_BREAKDOWN",
+      "titre": "Alerte panne récurrente — 11111111-1111-4111-8111-111111111102",
+      "contenu": "4 pannes enregistrées en 30 jours sur ce local.",
+      "meta": {
+        "salleId": "11111111-1111-4111-8111-111111111102",
+        "tickets30j": 4
+      },
+      "lu": false,
+      "created_at": "2026-12-05T16:43:47.324Z"
+    },
+    {
+      "id": "0bc1bb1f-9b70-4ab5-bc47-365ba2630983",
+      "utilisateur_id": "33333333-3333-4333-8333-333333333301",
+      "profil": null,
+      "type_notif": "TICKET_CREATED",
+      "titre": "Accusé de réception — Ticket TCK-2026-27324",
+      "contenu": "Votre déclaration (URGENT) est enregistrée. Échéance : 2026-12-06T16:43:47.324Z.",
+      "meta": {
+        "ticketId": "2527c545-af2b-4675-be68-9f008b63fac7",
+        "numero": "TCK-2026-27324",
+        "dueAt": "2026-12-06T16:43:47.324Z"
+      },
+      "lu": false,
+      "created_at": "2026-12-05T16:43:47.324Z"
+    },
+    {
+      "id": "4d1c2598-fc92-4b89-9c24-ca37897da3ff",
+      "utilisateur_id": null,
+      "profil": "N2_SG_FACULTE",
+      "type_notif": "RECURRENT_BREAKDOWN",
+      "titre": "Alerte panne récurrente (N2) — 11111111-1111-4111-8111-111111111102",
+      "contenu": "3 pannes enregistrées en 30 jours sur le local 11111111-1111-4111-8111-111111111102.",
+      "meta": {
+        "salleId": "11111111-1111-4111-8111-111111111102",
+        "tickets30j": 3
+      },
+      "lu": false,
+      "created_at": "2026-12-05T16:43:47.084Z"
+    },
+    {
+      "id": "c114fc92-890c-4604-989d-665be4d0a362",
+      "utilisateur_id": null,
+      "profil": "RESPONSABLE_MAINTENANCE",
+      "type_notif": "RECURRENT_BREAKDOWN",
+      "titre": "Alerte panne récurrente — 11111111-1111-4111-8111-111111111102",
+      "contenu": "3 pannes enregistrées en 30 jours sur ce local.",
+      "meta": {
+        "salleId": "11111111-1111-4111-8111-111111111102",
+        "tickets30j": 3
+      },
+      "lu": false,
+      "created_at": "2026-12-05T16:43:47.084Z"
+    },
+    {
+      "id": "e25cc805-d24d-4d0d-bbb2-185fb1ad578d",
+      "utilisateur_id": "33333333-3333-4333-8333-333333333301",
+      "profil": null,
+      "type_notif": "TICKET_CREATED",
+      "titre": "Accusé de réception — Ticket TCK-2026-27084",
+      "contenu": "Votre déclaration (URGENT) est enregistrée. Échéance : 2026-12-06T16:43:47.084Z.",
+      "meta": {
+        "ticketId": "872e515e-a460-4fca-a072-89952459f73c",
+        "numero": "TCK-2026-27084",
+        "dueAt": "2026-12-06T16:43:47.084Z"
+      },
+      "lu": false,
+      "created_at": "2026-12-05T16:43:47.084Z"
+    },
+    {
+      "id": "b9b33e09-4778-476c-b84e-62bfe5bf54e6",
+      "utilisateur_id": "33333333-3333-4333-8333-333333333301",
+      "profil": null,
+      "type_notif": "TICKET_CREATED",
+      "titre": "Accusé de réception — Ticket TCK-2026-26784",
+      "contenu": "Votre déclaration (URGENT) est enregistrée. Échéance : 2026-12-06T16:43:46.784Z.",
+      "meta": {
+        "ticketId": "cc5059d3-feb5-4e67-9041-456389dd658a",
+        "numero": "TCK-2026-26784",
+        "dueAt": "2026-12-06T16:43:46.784Z"
+      },
+      "lu": false,
+      "created_at": "2026-12-05T16:43:46.784Z"
+    },
     {
       "id": "0bceb54e-a43d-4fe4-a73c-920bcc3d9845",
       "utilisateur_id": null,
@@ -286,6 +698,298 @@
     }
   ],
   "journal": [
+    {
+      "id": "d8268b8b-d432-4718-8f30-47d090126e58",
+      "action": "ESCALATION_2",
+      "auteur": "N2_SG_FACULTE",
+      "objet": "ticket:TCK-2026-26784",
+      "avant": null,
+      "apres": {
+        "niveau": 2
+      },
+      "motif": "Délai doublé dépassé (RG-13)",
+      "horodatage": "2026-12-07T18:43:47.849Z"
+    },
+    {
+      "id": "0292d6f3-e410-4668-95a8-ec2dab7c9d4c",
+      "action": "ESCALATION_2",
+      "auteur": "N2_SG_FACULTE",
+      "objet": "ticket:TCK-2026-27084",
+      "avant": null,
+      "apres": {
+        "niveau": 2
+      },
+      "motif": "Délai doublé dépassé (RG-13)",
+      "horodatage": "2026-12-07T18:43:47.849Z"
+    },
+    {
+      "id": "02cd4c3f-3a80-44ea-ab31-1ecae3051991",
+      "action": "ESCALATION_2",
+      "auteur": "N2_SG_FACULTE",
+      "objet": "ticket:TCK-2026-27324",
+      "avant": null,
+      "apres": {
+        "niveau": 2
+      },
+      "motif": "Délai doublé dépassé (RG-13)",
+      "horodatage": "2026-12-07T18:43:47.849Z"
+    },
+    {
+      "id": "6e20e50b-f450-4904-8817-1a7826c66d7f",
+      "action": "TICKET_UPDATED",
+      "auteur": "Équipe CVC Campus",
+      "objet": "ticket:TCK-2026-27324",
+      "avant": {
+        "id": "2527c545-af2b-4675-be68-9f008b63fac7",
+        "numero": "TCK-2026-27324",
+        "salle_id": "11111111-1111-4111-8111-111111111102",
+        "declarant_id": "33333333-3333-4333-8333-333333333301",
+        "description": "Panne climatisation #3 (test automatisé)",
+        "photos": [],
+        "urgence": "URGENT",
+        "due_at": "2026-12-06T16:43:47.324Z",
+        "escalation_level": 0,
+        "statut": "OUVERT",
+        "avancement_pct": 0,
+        "prestataire": null,
+        "date_intervention": null,
+        "devis": null,
+        "cout_final": null,
+        "created_at": "2026-12-05T16:43:47.324Z",
+        "updated_at": "2026-12-05T16:43:47.324Z"
+      },
+      "apres": {
+        "id": "2527c545-af2b-4675-be68-9f008b63fac7",
+        "numero": "TCK-2026-27324",
+        "salle_id": "11111111-1111-4111-8111-111111111102",
+        "declarant_id": "33333333-3333-4333-8333-333333333301",
+        "description": "Panne climatisation #3 (test automatisé)",
+        "photos": [],
+        "urgence": "URGENT",
+        "due_at": "2026-12-06T16:43:47.324Z",
+        "escalation_level": 0,
+        "statut": "PLANIFIE",
+        "avancement_pct": 25,
+        "prestataire": "Équipe CVC Campus",
+        "date_intervention": "2026-12-05T17:43:47.466Z",
+        "devis": 22000,
+        "cout_final": null,
+        "created_at": "2026-12-05T16:43:47.324Z",
+        "updated_at": "2026-12-05T16:43:47.592Z"
+      },
+      "motif": "Mise à jour ticket",
+      "horodatage": "2026-12-05T16:43:47.592Z"
+    },
+    {
+      "id": "251da1c5-650e-4ae2-a99f-4e3c88e27fcd",
+      "action": "RECURRENT_BREAKDOWN_ALERT",
+      "auteur": "RESPONSABLE_MAINTENANCE",
+      "objet": "salle:11111111-1111-4111-8111-111111111102",
+      "avant": null,
+      "apres": {
+        "tickets_30j": 4
+      },
+      "motif": "3 pannes en 30 jours (RG-13)",
+      "horodatage": "2026-12-05T16:43:47.324Z"
+    },
+    {
+      "id": "9f24e29b-1396-463e-a878-2a0a1b5df244",
+      "action": "TICKET_CREATED",
+      "auteur": "33333333-3333-4333-8333-333333333301",
+      "objet": "ticket:TCK-2026-27324",
+      "avant": null,
+      "apres": {
+        "id": "2527c545-af2b-4675-be68-9f008b63fac7",
+        "numero": "TCK-2026-27324",
+        "salle_id": "11111111-1111-4111-8111-111111111102",
+        "declarant_id": "33333333-3333-4333-8333-333333333301",
+        "description": "Panne climatisation #3 (test automatisé)",
+        "photos": [],
+        "urgence": "URGENT",
+        "due_at": "2026-12-06T16:43:47.324Z",
+        "escalation_level": 0,
+        "statut": "OUVERT",
+        "avancement_pct": 0,
+        "prestataire": null,
+        "date_intervention": null,
+        "devis": null,
+        "cout_final": null,
+        "created_at": "2026-12-05T16:43:47.324Z",
+        "updated_at": "2026-12-05T16:43:47.324Z"
+      },
+      "motif": "Déclaration panne (URGENT, échéance 24h)",
+      "horodatage": "2026-12-05T16:43:47.324Z"
+    },
+    {
+      "id": "e1f75f94-e365-4178-b3ea-624c10ced586",
+      "action": "RECURRENT_BREAKDOWN_ALERT",
+      "auteur": "RESPONSABLE_MAINTENANCE",
+      "objet": "salle:11111111-1111-4111-8111-111111111102",
+      "avant": null,
+      "apres": {
+        "tickets_30j": 3
+      },
+      "motif": "3 pannes en 30 jours (RG-13)",
+      "horodatage": "2026-12-05T16:43:47.084Z"
+    },
+    {
+      "id": "452cb45a-438e-4513-8655-eb14ace8307d",
+      "action": "TICKET_CREATED",
+      "auteur": "33333333-3333-4333-8333-333333333301",
+      "objet": "ticket:TCK-2026-27084",
+      "avant": null,
+      "apres": {
+        "id": "872e515e-a460-4fca-a072-89952459f73c",
+        "numero": "TCK-2026-27084",
+        "salle_id": "11111111-1111-4111-8111-111111111102",
+        "declarant_id": "33333333-3333-4333-8333-333333333301",
+        "description": "Panne climatisation #2 (test automatisé)",
+        "photos": [],
+        "urgence": "URGENT",
+        "due_at": "2026-12-06T16:43:47.084Z",
+        "escalation_level": 0,
+        "statut": "OUVERT",
+        "avancement_pct": 0,
+        "prestataire": null,
+        "date_intervention": null,
+        "devis": null,
+        "cout_final": null,
+        "created_at": "2026-12-05T16:43:47.084Z",
+        "updated_at": "2026-12-05T16:43:47.084Z"
+      },
+      "motif": "Déclaration panne (URGENT, échéance 24h)",
+      "horodatage": "2026-12-05T16:43:47.084Z"
+    },
+    {
+      "id": "72ef225d-7965-4d29-8e44-2cc7e740afe5",
+      "action": "TICKET_CREATED",
+      "auteur": "33333333-3333-4333-8333-333333333301",
+      "objet": "ticket:TCK-2026-26784",
+      "avant": null,
+      "apres": {
+        "id": "cc5059d3-feb5-4e67-9041-456389dd658a",
+        "numero": "TCK-2026-26784",
+        "salle_id": "11111111-1111-4111-8111-111111111102",
+        "declarant_id": "33333333-3333-4333-8333-333333333301",
+        "description": "Panne climatisation #1 (test automatisé)",
+        "photos": [],
+        "urgence": "URGENT",
+        "due_at": "2026-12-06T16:43:46.784Z",
+        "escalation_level": 0,
+        "statut": "OUVERT",
+        "avancement_pct": 0,
+        "prestataire": null,
+        "date_intervention": null,
+        "devis": null,
+        "cout_final": null,
+        "created_at": "2026-12-05T16:43:46.784Z",
+        "updated_at": "2026-12-05T16:43:46.784Z"
+      },
+      "motif": "Déclaration panne (URGENT, échéance 24h)",
+      "horodatage": "2026-12-05T16:43:46.784Z"
+    },
+    {
+      "id": "da2c77fc-009d-49e4-8c5e-42aff9a0997e",
+      "action": "RESERVATION_CREATED",
+      "auteur": "USER",
+      "objet": "reservation:0285c217-a7c9-4c56-9f60-bc46559328bd",
+      "avant": null,
+      "apres": {
+        "id": "0285c217-a7c9-4c56-9f60-bc46559328bd",
+        "salle_id": "b3b8197a-873f-4133-8242-e76b802bb53b",
+        "demandeur_id": null,
+        "debut": "2026-12-08T08:00:00Z",
+        "fin": "2026-12-08T09:30:00Z",
+        "motif": "Seance TD - test ajout donnees",
+        "type_usage": "COURS_REGULIERS",
+        "source": "UI",
+        "appel_ouvert": false,
+        "utilisee": null,
+        "statut": "CONFIRMEE",
+        "effectif": 20,
+        "equipements": [],
+        "idempotencyKey": null,
+        "created_at": "2026-12-05T16:43:33.960Z",
+        "updated_at": "2026-12-05T16:43:33.960Z"
+      },
+      "motif": "Demande de réservation",
+      "horodatage": "2026-12-05T16:43:33.960Z"
+    },
+    {
+      "id": "5793cb81-a9d3-4866-ab97-dec314400d76",
+      "action": "SALLE_UPDATED",
+      "auteur": "A3_GESTIONNAIRE",
+      "objet": "salle:11111111-1111-4111-8111-111111111102",
+      "avant": {
+        "id": "11111111-1111-4111-8111-111111111102",
+        "code": "R13-B1-07",
+        "nom": "Salle R13-B1-07 (LABO)",
+        "statut": "DISPONIBLE",
+        "entite_rattachement": "Département Informatique",
+        "unite_nom": "Bâtiment B - Laboratoires"
+      },
+      "apres": {
+        "id": "11111111-1111-4111-8111-111111111102",
+        "code": "R13-B1-07",
+        "nom": "Salle R13-B1-07 (LABO)",
+        "statut": "DISPONIBLE",
+        "entite_rattachement": "Département Informatique",
+        "unite_nom": "Batiment B - Laboratoires",
+        "type": "lab",
+        "building": "B",
+        "floor": 7,
+        "capacity": 24,
+        "max": 28,
+        "exam": 12,
+        "equipment": [
+          "VP",
+          "Réseau"
+        ],
+        "faculty": "T",
+        "updated_at": "2026-12-05T16:42:55.097Z"
+      },
+      "motif": "Mise à jour fiche salle",
+      "horodatage": "2026-12-05T16:42:55.097Z"
+    },
+    {
+      "id": "c35f08d9-5f97-41c0-b3e8-0da21d1186f1",
+      "action": "SALLE_UPDATED",
+      "auteur": "A3_GESTIONNAIRE",
+      "objet": "salle:11111111-1111-4111-8111-111111111101",
+      "avant": {
+        "id": "11111111-1111-4111-8111-111111111101",
+        "code": "R13-B1-01",
+        "nom": "Salle R13-B1-01 (TD_TP)",
+        "statut": "MAINTENANCE",
+        "entite_rattachement": "Département Informatique",
+        "unite_nom": "Bâtiment A - Pédagogie"
+      },
+      "apres": {
+        "id": "11111111-1111-4111-8111-111111111101",
+        "code": "R13-B1-01",
+        "nom": "Salle R13-B1-01 (TD_TP)",
+        "statut": "MAINTENANCE",
+        "entite_rattachement": "Département Informatique",
+        "unite_nom": "Batiment A - Pedagogie",
+        "type": "td",
+        "building": "A",
+        "floor": 1,
+        "capacity": 120,
+        "max": 138,
+        "exam": 60,
+        "equipment": [
+          "VP",
+          "TBI",
+          "Réseau",
+          "Clim",
+          "PMR"
+        ],
+        "faculty": "T",
+        "updated_at": "2026-12-05T16:42:54.827Z"
+      },
+      "motif": "Mise à jour fiche salle",
+      "horodatage": "2026-12-05T16:42:54.827Z"
+    },
     {
       "id": "cce55264-2cf9-4685-8050-9ff2e06c5890",
       "action": "ESCALATION_2",
