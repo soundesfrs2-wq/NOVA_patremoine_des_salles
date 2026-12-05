@@ -6,6 +6,7 @@
     "node": "22.x"
   },
   "scripts": {
+    "prestart": "npm --prefix frontend run build",
     "start": "node server.js",
     "test": "node test-maintenance-calendar.js",
     "build": "npm --prefix frontend ci && npm --prefix frontend run build"
