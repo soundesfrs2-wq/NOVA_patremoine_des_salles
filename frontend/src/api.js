@@ -1,4 +1,6 @@
-export const API_BASE = "http://localhost:4004/api/v1";
+export const API_BASE =
+  import.meta.env.VITE_API_BASE_URL ||
+  (import.meta.env.DEV ? "http://localhost:4004/api/v1" : "/api/v1");
 
 export async function fetchSalles() {
   const res = await fetch(`${API_BASE}/salles`);
@@ -67,6 +69,11 @@ export async function fetchNotifications(userId = "") {
 }
 
 export function subscribeCalendarStream(onEvent) {
+  if (!import.meta.env.DEV) {
+    const timer = window.setInterval(() => onEvent("CALENDAR_UPDATED", {}), 15000);
+    return () => window.clearInterval(timer);
+  }
+
   const es = new EventSource(`${API_BASE}/calendar/stream`);
   const events = ["connected", "TICKET_CREATED", "MAINTENANCE_UPDATED", "CALENDAR_UPDATED"];
 

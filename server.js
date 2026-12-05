@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const { put } = require('@vercel/blob');
 
 function loadEnvFile(envPath) {
   if (!fs.existsSync(envPath)) return;
@@ -46,21 +47,34 @@ const dataDir = path.join(__dirname, 'data');
 const storePath = path.join(dataDir, 'store.json');
 const rootLegacyStorePath = path.join(__dirname, 'store.json');
 const uploadDir = path.join(__dirname, 'uploads');
+const IS_VERCEL = process.env.VERCEL === '1';
 
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+if (!IS_VERCEL) {
+  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+  if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+}
 
-const storage = multer.diskStorage({
-  destination: (_, __, cb) => cb(null, uploadDir),
-  filename: (_, file, cb) => {
-    const safeName = `${Date.now()}-${Math.round(Math.random() * 1e6)}${path.extname(file.originalname)}`;
-    cb(null, safeName);
-  },
+const storage = IS_VERCEL
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (_, __, cb) => cb(null, uploadDir),
+      filename: (_, file, cb) => {
+        const safeName = `${Date.now()}-${Math.round(Math.random() * 1e6)}${path.extname(file.originalname)}`;
+        cb(null, safeName);
+      },
+    });
+const upload = multer({
+  storage,
+  limits: { fileSize: IS_VERCEL ? 512 * 1024 : 5 * 1024 * 1024, files: 5 },
 });
-const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
-app.use('/uploads', express.static(uploadDir));
+if (!IS_VERCEL) app.use('/uploads', express.static(uploadDir));
 
 const USE_PG = Boolean(process.env.DATABASE_URL && Pool);
+if (IS_VERCEL && !USE_PG) {
+  app.use('/api', (_req, res) =>
+    res.status(503).json({ error: 'Set DATABASE_URL to a persistent PostgreSQL database in Vercel.' })
+  );
+}
 const isLocalPg =
   USE_PG &&
   (process.env.DATABASE_URL.includes('localhost') || process.env.DATABASE_URL.includes('127.0.0.1'));
@@ -68,6 +82,9 @@ const pgPool = USE_PG
   ? new Pool({
       connectionString: process.env.DATABASE_URL,
       ssl: isLocalPg ? false : { rejectUnauthorized: false },
+      max: 1,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 5000,
     })
   : null;
 
@@ -145,7 +162,7 @@ function loadStoreFromDisk() {
         initial = { ...initial, ...legacy };
       } catch (_) {}
     }
-    fs.writeFileSync(storePath, JSON.stringify(initial, null, 2), 'utf8');
+    if (!IS_VERCEL) fs.writeFileSync(storePath, JSON.stringify(initial, null, 2), 'utf8');
     return initial;
   }
   const parsed = JSON.parse(fs.readFileSync(storePath, 'utf8'));
@@ -201,13 +218,16 @@ async function readStore() {
 }
 
 async function writeStore(store) {
-  saveStoreToDisk(store);
   if (USE_PG) {
     await initPgIfNeeded();
     await pgPool.query(
       'UPDATE app_state SET payload = $2::jsonb, updated_at = NOW() WHERE id = $1',
       ['r13_maint_cal', JSON.stringify(store)]
     );
+  } else if (!IS_VERCEL) {
+    saveStoreToDisk(store);
+  } else {
+    throw new Error('Persistent PostgreSQL storage is required on Vercel.');
   }
 }
 
@@ -216,9 +236,12 @@ const sseClients = new Set();
 function broadcastCalendarEvent(eventType, payload) {
   const message = `event: ${eventType}\ndata: ${JSON.stringify(payload)}\n\n`;
   for (const client of sseClients) {
-    client.write(message);
+    if (!client.writableEnded) client.write(message);
   }
 }
+
+const asyncHandler = (handler) => (req, res, next) =>
+  Promise.resolve(handler(req, res, next)).catch(next);
 
 function logJournal(store, { action, auteur = 'SYSTEM', objet, avant = null, apres = null, motif = '' }) {
   store.journal.unshift({
@@ -323,16 +346,16 @@ function getRoomMaintenanceSummary(store, salleId) {
   };
 }
 
-app.get('/api/v1/health', async (req, res) => {
+app.get('/api/v1/health', asyncHandler(async (req, res) => {
   res.json({
     ok: true,
     storage: USE_PG ? 'postgresql' : 'json_store',
     virtualClock: getNowIso(),
     clockOffsetMs,
   });
-});
+}));
 
-app.post('/api/v1/clock/advance', async (req, res) => {
+app.post('/api/v1/clock/advance', asyncHandler(async (req, res) => {
   const { hours = 0, minutes = 0, reset = false } = req.body || {};
   if (reset) {
     clockOffsetMs = 0;
@@ -349,9 +372,9 @@ app.post('/api/v1/clock/advance', async (req, res) => {
     virtualClock: getNowIso(),
     clockOffsetMs,
   });
-});
+}));
 
-app.get('/api/v1/salles', async (req, res) => {
+app.get('/api/v1/salles', asyncHandler(async (req, res) => {
   const store = await readStore();
   if (evaluateEscalationsAndRecurrence(store)) {
     await writeStore(store);
@@ -361,7 +384,7 @@ app.get('/api/v1/salles', async (req, res) => {
     maintenance_summary: getRoomMaintenanceSummary(store, s.id),
   }));
   res.json({ salles });
-});
+}));
 
 app.get('/api/v1/calendar/stream', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
@@ -377,7 +400,7 @@ app.get('/api/v1/calendar/stream', (req, res) => {
   });
 });
 
-app.post('/api/v1/calendar/broadcast', async (req, res) => {
+app.post('/api/v1/calendar/broadcast', asyncHandler(async (req, res) => {
   const store = await readStore();
   const { event = 'CALENDAR_UPDATED', data = {}, reservation } = req.body || {};
 
@@ -409,9 +432,9 @@ app.post('/api/v1/calendar/broadcast', async (req, res) => {
 
   broadcastCalendarEvent(event, { ...data, reservation, timestamp: getNowIso() });
   res.json({ broadcasted: true });
-});
+}));
 
-app.get('/api/v1/calendar', async (req, res) => {
+app.get('/api/v1/calendar', asyncHandler(async (req, res) => {
   const store = await readStore();
   const { salleId, entite, typeUsage, statut } = req.query;
 
@@ -438,9 +461,9 @@ app.get('/api/v1/calendar', async (req, res) => {
     });
 
   res.json({ items });
-});
+}));
 
-app.post('/api/v1/reservations/:id/usage', async (req, res) => {
+app.post('/api/v1/reservations/:id/usage', asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { utilisee, appelOuvert, auteur = null } = req.body || {};
   const store = await readStore();
@@ -464,9 +487,9 @@ app.post('/api/v1/reservations/:id/usage', async (req, res) => {
 
   await writeStore(store);
   res.json({ reservation: booking });
-});
+}));
 
-app.get('/api/v1/occupancy/stats', async (req, res) => {
+app.get('/api/v1/occupancy/stats', asyncHandler(async (req, res) => {
   const store = await readStore();
   const { salleId } = req.query;
 
@@ -515,9 +538,9 @@ app.get('/api/v1/occupancy/stats', async (req, res) => {
   });
 
   res.json({ stats });
-});
+}));
 
-app.get('/api/v1/maintenance/tickets', async (req, res) => {
+app.get('/api/v1/maintenance/tickets', asyncHandler(async (req, res) => {
   const store = await readStore();
   if (evaluateEscalationsAndRecurrence(store)) {
     await writeStore(store);
@@ -531,9 +554,9 @@ app.get('/api/v1/maintenance/tickets', async (req, res) => {
     };
   });
   res.json({ tickets });
-});
+}));
 
-app.post('/api/v1/maintenance/tickets', upload.array('photos', 5), async (req, res) => {
+app.post('/api/v1/maintenance/tickets', upload.array('photos', 5), asyncHandler(async (req, res) => {
   const { salleId, declarantId = null, description, urgence = 'NORMAL' } = req.body;
   if (!salleId || !description) {
     return res.status(400).json({ error: 'salleId et description sont obligatoires' });
@@ -546,7 +569,23 @@ app.post('/api/v1/maintenance/tickets', upload.array('photos', 5), async (req, r
   const nowIso = nowDate.toISOString();
   const dueIso = new Date(nowDate.getTime() + dueHours * 3600 * 1000).toISOString();
 
-  const photos = (req.files || []).map((f) => `/uploads/${f.filename}`);
+  const uploadedFiles = req.files || [];
+  if (IS_VERCEL && uploadedFiles.length && !process.env.BLOB_READ_WRITE_TOKEN) {
+    return res.status(503).json({ error: 'Set BLOB_READ_WRITE_TOKEN to enable ticket photo uploads.' });
+  }
+  const photos = await Promise.all(
+    uploadedFiles.map(async (file) => {
+      if (IS_VERCEL) {
+        const blob = await put(
+          `tickets/${crypto.randomUUID()}${path.extname(file.originalname)}`,
+          file.buffer,
+          { access: 'public', contentType: file.mimetype }
+        );
+        return blob.url;
+      }
+      return `/uploads/${file.filename}`;
+    })
+  );
   const numero = `TCK-${nowDate.getFullYear()}-${String(nowDate.getTime()).slice(-5)}`;
 
   const ticket = {
@@ -626,9 +665,9 @@ app.post('/api/v1/maintenance/tickets', upload.array('photos', 5), async (req, r
       { etape: 'Clôture & remise en service', etat: 'A_VENIR', date: null },
     ],
   });
-});
+}));
 
-app.patch('/api/v1/maintenance/tickets/:id', async (req, res) => {
+app.patch('/api/v1/maintenance/tickets/:id', asyncHandler(async (req, res) => {
   const { id } = req.params;
   const {
     statut,
@@ -726,9 +765,9 @@ app.patch('/api/v1/maintenance/tickets/:id', async (req, res) => {
         ? 'Des créneaux alternatifs peuvent être proposés via le moteur de réservation.'
         : 'Aucune réservation impactée.',
   });
-});
+}));
 
-app.get('/api/v1/notifications', async (req, res) => {
+app.get('/api/v1/notifications', asyncHandler(async (req, res) => {
   const store = await readStore();
   if (evaluateEscalationsAndRecurrence(store)) {
     await writeStore(store);
@@ -743,14 +782,28 @@ app.get('/api/v1/notifications', async (req, res) => {
     return true;
   });
   res.json({ notifications: list.slice(0, 50) });
-});
+}));
 
-app.get('/api/v1/journal', async (req, res) => {
+app.get('/api/v1/journal', asyncHandler(async (req, res) => {
   const store = await readStore();
   res.json({ journal: store.journal.slice(0, 100) });
-});
+}));
 
 const PORT = process.env.PORT || 4004;
-app.listen(PORT, () => {
-  console.log(`Module Maintenance & Calendar listening on http://localhost:${PORT}`);
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Module Maintenance & Calendar listening on http://localhost:${PORT}`);
+  });
+}
+
+app.use((err, _req, res, next) => {
+  if (res.headersSent) return next(err);
+  console.error('API request failed:', err);
+  if (err instanceof multer.MulterError) {
+    return res.status(err.code === 'LIMIT_FILE_SIZE' || err.code === 'LIMIT_FILE_COUNT' ? 413 : 400)
+      .json({ error: err.message });
+  }
+  res.status(500).json({ error: 'Internal server error' });
 });
+
+module.exports = app;

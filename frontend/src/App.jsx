@@ -386,7 +386,11 @@ export default function App() {
             progress: typeof t.avancement_pct === "number" ? t.avancement_pct : 0,
             reporter: t.declarant_id || role,
             date: t.created_at ? new Date(t.created_at).toLocaleDateString("fr-FR") : simDate,
-            photo: firstPhoto.startsWith("/uploads/") ? `http://localhost:4004${firstPhoto}` : firstPhoto,
+            photo: firstPhoto.startsWith("/uploads/")
+              ? import.meta.env.DEV
+                ? `http://localhost:4004${firstPhoto}`
+                : firstPhoto
+              : firstPhoto,
             escalation:
               t.escalation_level >= 2
                 ? "Escalade N2"
