@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <title>R13 | مساعد الصيانة</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">R13</div>
+        <div>
+          <p class="eyebrow">مساعد ذكي</p>
+          <h1>مساعد الصيانة والرزنامة</h1>
+        </div>
+        <span class="status"><span class="status-dot"></span> جاهز</span>
+      </header>
+
+      <section class="chat-card" aria-label="محادثة مساعد الصيانة">
+        <div class="chat-heading">
+          <div>
+            <h2>كيف يمكنني مساعدتك؟</h2>
+            <p>اسأل عن التذاكر أو الإشغال أو جدولة تدخل الصيانة.</p>
+          </div>
+          <span class="sparkle" aria-hidden="true">✦</span>
+        </div>
+
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions text">
+          <article class="message assistant-message">
+            <span class="message-label">R13</span>
+            <p>مرحباً! أستطيع تنظيم تذاكر الصيانة، التنبيه إلى الأعطال المتكررة والمتأخرة، وإعداد تقارير الإشغال.</p>
+          </article>
+        </div>
+
+        <div class="suggestions" aria-label="أسئلة مقترحة">
+          <button type="button" class="suggestion" data-prompt="نظم تذاكر الصيانة الحالية">اعرض التذاكر المفتوحة</button>
+          <button type="button" class="suggestion" data-prompt="أنشئ تقرير الإشغال وتكاليف الصيانة">تقرير الإشغال</button>
+          <button type="button" class="suggestion" data-prompt="ما هي أوقات العمل الرسمية؟">أوقات العمل</button>
+        </div>
+
+        <form id="chat-form" class="composer">
+          <label class="sr-only" for="prompt">اكتب رسالتك</label>
+          <input id="prompt" name="prompt" type="text" autocomplete="off" placeholder="اكتب سؤالك هنا..." required>
+          <button id="send-button" type="submit">
+            <span>إرسال</span>
+            <span aria-hidden="true">←</span>
+          </button>
+        </form>
+        <p class="disclaimer">قد تحتاج الإجابة بضع ثوانٍ أثناء الاتصال بالمساعد.</p>
+      </section>
+    </main>
+  </body>
+</html>

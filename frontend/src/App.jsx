@@ -1,6 +1,15 @@
 import React, { useEffect, useMemo, useState } from "react";
 import "./App.css";
 import {
+  fetchSalles,
+  fetchCalendarItems,
+  fetchTickets,
+  createTicket,
+  updateTicket,
+  fetchNotifications,
+  subscribeCalendarStream,
+} from "./api.js";
+import {
   University, DoorOpen, CalendarDays,
   Wrench, Bell, Search, Plus, ChevronRight, Users,
   MapPin, X, Menu, CalendarCheck, LogOut,
@@ -11,11 +20,6 @@ import {
   Pill, Smile, Landmark, Gavel, Vote, TrendingUp, Wallet, Store,
   BookOpen, Feather, Globe, MessageSquareText, Library, Activity
 } from "lucide-react";
-import { fetchSalles, fetchCalendarItems, fetchTickets, fetchNotifications, subscribeCalendarStream } from "./api";
-
-
-
-
 
 const UNI_LOGO = "/logo-ubma.png";
 
@@ -315,9 +319,8 @@ export default function App() {
   const [moveForm,setMoveForm] = useState({inv:"INV-001",targetRoom:"B-012"});
   const [attrForm,setAttrForm] = useState({room:"B-105",department:"Informatique",sharedSlot:""});
   const [mobileOpen,setMobileOpen] = useState(false);
-    const [backendSalles, setBackendSalles] = useState([]);
+  const [backendSalles, setBackendSalles] = useState([]);
   const [backendCalendar, setBackendCalendar] = useState([]);
-
   const [ticketPhotos, setTicketPhotos] = useState([]);
 
   async function syncBackendData() {
@@ -331,10 +334,29 @@ export default function App() {
 
       setBackendSalles(sallesData);
       setBackendCalendar(calData);
-      setNotifications(notifsData);
 
-      if (Array.isArray(ticketsData) && ticketsData.length > 0) {
-        const urgencyMap = { FAIBLE: "Faible", MOYENNE: "Moyenne", ELEVEE: "Élevée" };
+      const mappedNotifs = (notifsData || []).map((n) => ({
+        id: n.id,
+        message: n.titre ? `${n.titre} — ${n.contenu}` : n.contenu || n.message || "",
+        time: n.created_at
+          ? new Date(n.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+          : "",
+      }));
+      setNotifications((prev) => {
+        const localOnly = prev.filter((p) => p.isLocal);
+        return [...localOnly, ...mappedNotifs].slice(0, 50);
+      });
+
+      if (Array.isArray(ticketsData)) {
+        const urgencyMap = {
+          URGENT: "Urgent",
+          CRITIQUE: "Urgent",
+          IMPORTANT: "Important",
+          ELEVEE: "Important",
+          NORMAL: "Normal",
+          FAIBLE: "Normal",
+          MOYENNE: "Normal",
+        };
         const statusMap = {
           OUVERT: "Nouveau",
           PLANIFIE: "Planifiée",
@@ -343,19 +365,42 @@ export default function App() {
           CLOS: "Clôturé",
         };
 
-        setTickets(
-          ticketsData.map((t) => ({
+        const mappedBackendTickets = ticketsData.map((t) => {
+          const urgencyLabel = urgencyMap[String(t.urgence || "").toUpperCase()] || "Normal";
+          const createdMs = t.created_at ? new Date(t.created_at).getTime() : Date.now();
+          const elapsedHours = Math.max(0, Math.round((Date.now() - createdMs) / 3600000));
+          const firstPhoto = Array.isArray(t.photos) && t.photos.length ? t.photos[0] : "";
+          return {
             id: t.id,
             code: t.numero || t.id,
+            isBackend: true,
             room: t.code_salle || t.nom_salle || t.salle_id,
             title: t.description,
-            urgency: urgencyMap[String(t.urgence || "").toUpperCase()] || t.urgence || "Moyenne",
+            urgency: urgencyLabel,
+            deadlineHours: urgencyHours[urgencyLabel] || 72,
+            elapsedHours,
+            blocking: false,
+            provider: t.prestataire || "Maintenance Campus",
+            quote: t.devis ?? 0,
             status: statusMap[String(t.statut || "").toUpperCase()] || t.statut || "Nouveau",
             progress: typeof t.avancement_pct === "number" ? t.avancement_pct : 0,
             reporter: t.declarant_id || role,
-            date: t.created_at ? new Date(t.created_at).toLocaleDateString("fr-FR") : today,
-          }))
-        );
+            date: t.created_at ? new Date(t.created_at).toLocaleDateString("fr-FR") : simDate,
+            photo: firstPhoto.startsWith("/uploads/")
+              ? import.meta.env.DEV
+                ? `http://localhost:4004${firstPhoto}`
+                : firstPhoto
+              : firstPhoto,
+            escalation:
+              t.escalation_level >= 2
+                ? "Escalade N2"
+                : t.escalation_level === 1
+                ? "Escalade N1"
+                : "",
+          };
+        });
+
+        setTickets((prev) => [...mappedBackendTickets, ...prev.filter((t) => !t.isBackend)]);
       }
     } catch (err) {
       console.error("Sync backend error:", err);
@@ -391,7 +436,7 @@ export default function App() {
 
   const showNotice = msg => {
     setNotice(msg);
-    setNotifications(prev=>[{id:Date.now()+Math.random(),message:msg,time:new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})},...prev].slice(0,30));
+    setNotifications(prev=>[{id:Date.now()+Math.random(),isLocal:true,message:msg,time:new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})},...prev].slice(0,50));
     window.setTimeout(()=>setNotice(""),4000);
   };
 
@@ -582,8 +627,36 @@ export default function App() {
     showNotice("Salle ajoutée.");
   }
 
-   async function submitTicket(e) {
+  async function submitTicket(e) {
     e.preventDefault();
+    const descriptionText = ticketForm.description
+      ? `${ticketForm.title} — ${ticketForm.description}`
+      : ticketForm.title;
+
+    try {
+      const created = await createTicket({
+        salleId: resolveBackendSalleId(ticketForm.room),
+        description: descriptionText,
+        urgence: ticketForm.urgency.toUpperCase(),
+        photos: ticketPhotos,
+      });
+      await syncBackendData();
+      if (ticketForm.blocking) {
+        setRooms(prev=>prev.map(r=>r.id===ticketForm.room?{...r,status:"Maintenance"}:r));
+      }
+      const num = created?.ticket?.numero || "nouveau";
+      showNotice(`Ticket ${num} enregistré sur le serveur.`);
+      if (created?.recurrentAlertTriggered) {
+        showNotice(`Alerte « Panne récurrente » déclenchée sur ${ticketForm.room}.`);
+      }
+      setModal("");
+      setTicketPhotos([]);
+      setTicketForm({room:"A-203",item:"INV-104",title:"",urgency:"Normal",blocking:true,provider:"Maintenance Campus",quote:400,description:"",photo:""});
+      return;
+    } catch (err) {
+      console.error("Create ticket backend error:", err);
+    }
+
     const id = `R13-${String(11+tickets.length).padStart(3,"0")}`;
     const roomTicketsCount = tickets.filter(t=>t.room===ticketForm.room).length + 1;
     const isRecurrent = roomTicketsCount >= 3;
@@ -625,12 +698,14 @@ export default function App() {
       showNotice(`Alerte « Panne récurrente » sur ${ticket.room}.`);
     }
     setModal("");
+    setTicketPhotos([]);
     setTicketForm({room:"A-203",item:"INV-104",title:"",urgency:"Normal",blocking:true,provider:"Maintenance Campus",quote:400,description:"",photo:""});
   }
 
   function openPlanModal(t) {
     setPlanForm({
       ticketId:t.id,
+      ticketCode:t.code || t.id,
       date:simDate,
       provider:t.provider || "Prestataire interne",
       quote:t.quote || 350,
@@ -639,8 +714,29 @@ export default function App() {
     setModal("planTicket");
   }
 
-  function savePlanTicket(e) {
+  async function savePlanTicket(e) {
     e.preventDefault();
+    const target = tickets.find(x=>x.id===planForm.ticketId);
+    if (target?.isBackend) {
+      try {
+        await updateTicket(planForm.ticketId, {
+          statut: "PLANIFIE",
+          avancementPct: 25,
+          prestataire: planForm.provider,
+          dateIntervention: planForm.date ? new Date(`${planForm.date}T09:00:00`).toISOString() : undefined,
+          devis: Number(planForm.quote || 0),
+          mettreSalleEnMaintenance: Boolean(planForm.blocking),
+        });
+        await syncBackendData();
+        setModal("");
+        showNotice(`Intervention ${planForm.ticketCode || planForm.ticketId} planifiée.`);
+        return;
+      } catch (err) {
+        showNotice(err.message || "Erreur planification ticket.");
+        return;
+      }
+    }
+
     setTickets(prev=>prev.map(t=>t.id===planForm.ticketId?{
       ...t,
       status:"Planifiée",
@@ -652,15 +748,29 @@ export default function App() {
       history:[...(t.history||[]),{step:`Planifiée (${planForm.provider})`,at:simDate}]
     }:t));
     if (planForm.blocking) {
-      const target = tickets.find(x=>x.id===planForm.ticketId);
       if (target) setRooms(prev=>prev.map(r=>r.id===target.room?{...r,status:"Maintenance"}:r));
     }
     setModal("");
-    showNotice(`Intervention ${planForm.ticketId} planifiée.`);
+    showNotice(`Intervention ${planForm.ticketCode || planForm.ticketId} planifiée.`);
   }
 
-  function changeTicket(ticketId,status) {
+  async function changeTicket(ticketId,status) {
     const changed = tickets.find(t=>t.id===ticketId);
+    if (changed?.isBackend) {
+      try {
+        await updateTicket(ticketId, {
+          statut: status === "Clôturé" ? "CLOS" : "EN_COURS",
+          avancementPct: status === "Clôturé" ? 100 : 65,
+        });
+        await syncBackendData();
+        showNotice(`Ticket ${changed.code || ticketId} : ${status}.`);
+        return;
+      } catch (err) {
+        showNotice(err.message || "Erreur mise à jour ticket.");
+        return;
+      }
+    }
+
     setTickets(prev=>prev.map(t=>t.id===ticketId?{
       ...t,
       status,
@@ -1163,7 +1273,7 @@ export default function App() {
                       <div className="ticket-icon"><Wrench size={18}/></div>
                       <div className="ticket-main">
                         <div className="ticket-title-line">
-                          <b>{t.id}</b>
+                          <b>{t.code || t.id}</b>
                           <span>{t.room}</span>
                           <Badge tone={t.urgency==="Urgent"?"red":t.urgency==="Important"?"yellow":"gray"}>{t.urgency} ({t.deadlineHours || 72}h)</Badge>
                           <Badge tone={t.status==="Clôturé"?"green":t.status==="En cours"?"blue":"yellow"}>{t.status}</Badge>
@@ -1333,6 +1443,7 @@ export default function App() {
               Photo
               <input type="file" accept="image/*" capture="environment" onChange={e=>{
                 const file = e.target.files?.[0];
+                setTicketPhotos(file ? [file] : []);
                 if (!file) return;
                 const reader = new FileReader();
                 reader.onload = () => setTicketForm(prev=>({...prev,photo:String(reader.result || "")}));
@@ -1347,7 +1458,7 @@ export default function App() {
       )}
 
       {modal==="planTicket" && (
-        <Modal title={`Planifier ${planForm.ticketId}`} close={()=>setModal("")}>
+        <Modal title={`Planifier ${planForm.ticketCode || planForm.ticketId}`} close={()=>setModal("")}>
           <form className="modal-form" onSubmit={savePlanTicket}>
             <label>Date<input type="date" value={planForm.date} onChange={e=>setPlanForm({...planForm,date:e.target.value})} required/></label>
             <label>Prestataire / Agent<input value={planForm.provider} onChange={e=>setPlanForm({...planForm,provider:e.target.value})} required/></label>
@@ -1375,4 +1486,3 @@ export default function App() {
     </div>
   );
 }
-
