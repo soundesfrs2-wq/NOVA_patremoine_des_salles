@@ -4,6 +4,27 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 
+function loadEnvFile(envPath) {
+  if (!fs.existsSync(envPath)) return;
+  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) continue;
+    const eqIdx = line.indexOf('=');
+    if (eqIdx <= 0) continue;
+    const key = line.slice(0, eqIdx).trim();
+    let val = line.slice(eqIdx + 1).trim();
+    if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+      val = val.slice(1, -1);
+    }
+    if (!(key in process.env)) {
+      process.env[key] = val;
+    }
+  }
+}
+
+loadEnvFile(path.join(__dirname, '.env'));
+
 let Pool = null;
 try {
   ({ Pool } = require('pg'));
@@ -40,7 +61,15 @@ const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
 app.use('/uploads', express.static(uploadDir));
 
 const USE_PG = Boolean(process.env.DATABASE_URL && Pool);
-const pgPool = USE_PG ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;
+const isLocalPg =
+  USE_PG &&
+  (process.env.DATABASE_URL.includes('localhost') || process.env.DATABASE_URL.includes('127.0.0.1'));
+const pgPool = USE_PG
+  ? new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: isLocalPg ? false : { rejectUnauthorized: false },
+    })
+  : null;
 
 let clockOffsetMs = 0;
 function getNow() {
@@ -133,23 +162,33 @@ function saveStoreToDisk(store) {
   fs.writeFileSync(storePath, JSON.stringify(store, null, 2), 'utf8');
 }
 
+let pgInitPromise = null;
+
 async function initPgIfNeeded() {
   if (!USE_PG) return;
-  await pgPool.query(`
-    CREATE TABLE IF NOT EXISTS app_state (
-      id TEXT PRIMARY KEY,
-      payload JSONB NOT NULL,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    );
-  `);
-  const res = await pgPool.query('SELECT payload FROM app_state WHERE id = $1', ['r13_maint_cal']);
-  if (res.rowCount === 0) {
-    const seed = loadStoreFromDisk();
-    await pgPool.query('INSERT INTO app_state (id, payload) VALUES ($1, $2::jsonb)', [
-      'r13_maint_cal',
-      JSON.stringify(seed),
-    ]);
+  if (!pgInitPromise) {
+    pgInitPromise = (async () => {
+      await pgPool.query(`
+        CREATE TABLE IF NOT EXISTS app_state (
+          id TEXT PRIMARY KEY,
+          payload JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        );
+      `);
+      const res = await pgPool.query('SELECT payload FROM app_state WHERE id = $1', ['r13_maint_cal']);
+      if (res.rowCount === 0) {
+        const seed = loadStoreFromDisk();
+        await pgPool.query('INSERT INTO app_state (id, payload) VALUES ($1, $2::jsonb)', [
+          'r13_maint_cal',
+          JSON.stringify(seed),
+        ]);
+      }
+    })().catch((err) => {
+      pgInitPromise = null;
+      throw err;
+    });
   }
+  return pgInitPromise;
 }
 
 async function readStore() {
