@@ -25,6 +25,7 @@ const dataDir = path.join(__dirname, 'data');
 const storePath = path.join(dataDir, 'store.json');
 const rootLegacyStorePath = path.join(__dirname, 'store.json');
 const uploadDir = path.join(__dirname, 'uploads');
+const frontendDistDir = path.join(__dirname, 'frontend', 'dist');
 
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
@@ -38,6 +39,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage, limits: { fileSize: 5 * 1024 * 1024 } });
 app.use('/uploads', express.static(uploadDir));
+app.use(express.static(frontendDistDir));
 
 const USE_PG = Boolean(process.env.DATABASE_URL && Pool);
 const pgPool = USE_PG ? new Pool({ connectionString: process.env.DATABASE_URL }) : null;

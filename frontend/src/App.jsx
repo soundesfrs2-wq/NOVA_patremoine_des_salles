@@ -11,6 +11,11 @@ import {
   Pill, Smile, Landmark, Gavel, Vote, TrendingUp, Wallet, Store,
   BookOpen, Feather, Globe, MessageSquareText, Library, Activity
 } from "lucide-react";
+import { fetchSalles, fetchCalendarItems, fetchTickets, fetchNotifications, subscribeCalendarStream } from "./api";
+
+
+
+
 
 const UNI_LOGO = "/logo-ubma.png";
 
@@ -312,7 +317,7 @@ export default function App() {
   const [mobileOpen,setMobileOpen] = useState(false);
     const [backendSalles, setBackendSalles] = useState([]);
   const [backendCalendar, setBackendCalendar] = useState([]);
-  const [notifications, setNotifications] = useState([]);
+
   const [ticketPhotos, setTicketPhotos] = useState([]);
 
   async function syncBackendData() {
@@ -1370,3 +1375,4 @@ export default function App() {
     </div>
   );
 }
+
