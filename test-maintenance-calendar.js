@@ -1,4 +1,4 @@
-const BASE_URL = process.env.MAINT_API_URL || 'http://localhost:4004/api/v1';
+const BASE_URL = process.env.MAINT_API_URL || 'http://localhost:4005/api/v1';
 
 async function runTests() {
   await fetch(`${BASE_URL}/clock/advance`, {
