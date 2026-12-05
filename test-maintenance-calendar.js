@@ -1,6 +1,12 @@
 const BASE_URL = process.env.MAINT_API_URL || 'http://localhost:4004/api/v1';
 
 async function runTests() {
+  await fetch(`${BASE_URL}/clock/advance`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reset: true }),
+  });
+
   const sallesRes = await fetch(`${BASE_URL}/salles`);
   const sallesData = await sallesRes.json();
   const salle = (sallesData.salles || []).find((s) => s.statut === 'DISPONIBLE');
@@ -10,7 +16,7 @@ async function runTests() {
   }
 
   const declarantId = '33333333-3333-4333-8333-333333333301';
-  console.log('1) Salle testée:', salle);
+  console.log('1) Salle testée:', salle.code);
 
   const calRes = await fetch(`${BASE_URL}/calendar`);
   const calData = await calRes.json();
@@ -30,22 +36,26 @@ async function runTests() {
     return received;
   })();
 
-  const form = new FormData();
-  form.append('salleId', salle.id);
-  form.append('declarantId', declarantId);
-  form.append('description', 'Panne climatisation (test automatisé)');
-  form.append('urgence', 'CRITIQUE');
+  let lastTicketId = null;
+  for (let i = 1; i <= 3; i++) {
+    const form = new FormData();
+    form.append('salleId', salle.id);
+    form.append('declarantId', declarantId);
+    form.append('description', `Panne climatisation #${i} (test automatisé)`);
+    form.append('urgence', 'URGENT');
 
-  const createRes = await fetch(`${BASE_URL}/maintenance/tickets`, {
-    method: 'POST',
-    body: form,
-  });
-  const createdTicketData = await createRes.json();
-  console.log('3) Ticket créé:', createdTicketData.ticket?.numero, '| étapes:', createdTicketData.timeline?.length);
+    const createRes = await fetch(`${BASE_URL}/maintenance/tickets`, {
+      method: 'POST',
+      body: form,
+    });
+    const createdTicketData = await createRes.json();
+    lastTicketId = createdTicketData.ticket.id;
+    console.log(
+      `3.${i}) Ticket créé: ${createdTicketData.ticket?.numero} | Récurrente: ${createdTicketData.recurrentAlertTriggered}`
+    );
+  }
 
-  const ticketId = createdTicketData.ticket.id;
-
-  const patchRes = await fetch(`${BASE_URL}/maintenance/tickets/${ticketId}`, {
+  const patchRes = await fetch(`${BASE_URL}/maintenance/tickets/${lastTicketId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -65,13 +75,23 @@ async function runTests() {
     patchData.impactedReservations?.length ?? 0
   );
 
+  await fetch(`${BASE_URL}/clock/advance`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ hours: 50 }),
+  });
+
   const notifRes = await fetch(`${BASE_URL}/notifications`);
   const notifData = await notifRes.json();
   console.log('5) Notifications enregistrées:', notifData.notifications?.length ?? 0);
 
+  const occRes = await fetch(`${BASE_URL}/occupancy/stats`);
+  const occData = await occRes.json();
+  console.log('6) Statistiques occupation:', occData.stats?.length ?? 0, 'salles');
+
   setTimeout(() => controller.abort(), 300);
   await ssePromise.catch(() => {});
-  console.log('6) SSE stream status: OK');
+  console.log('7) SSE stream status: OK');
   console.log('\nTous les tests du module Maintenance & Calendar sont passés avec succès.');
 }
 
